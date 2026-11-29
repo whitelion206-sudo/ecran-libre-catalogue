@@ -2212,17 +2212,20 @@ def films_similaires(films):
     return len(resultat)
 
 
-# --- Avis Écran Libre (pouces) ------------------------------------------------------
+# --- « J'aime » Écran Libre ---------------------------------------------------------
 #
-# compter_avis.py lit les votes dans Firebase et écrit avis.json ; ici on ajoute les
-# totaux à chaque film du catalogue (avis_oui, avis_non). Ce sont les avis des
-# utilisateurs d'Écran Libre, pas des chiffres de YouTube.
+# compter_avis.py lit les votes dans Firebase et écrit avis.json ([oui, non] par film) ;
+# ici on ajoute à chaque film du catalogue son nombre de « J'aime » (avis_oui). Les
+# « non » (anciens pouces baissés, ou « J'aime » retirés) ne sont plus publiés : l'appli
+# n'affiche que des « J'aime ». Ce sont les avis des utilisateurs d'Écran Libre, pas des
+# chiffres de YouTube (« jaime » est le nombre de j'aime YouTube, à ne pas confondre).
 
 FICHIER_AVIS = os.path.join(DOSSIER, "avis.json")
 
 
 def appliquer_avis(films):
-    """Ajoute avis_oui / avis_non aux films. Renvoie (films notés, avis comptés)."""
+    """Ajoute avis_oui (nombre de « J'aime » Écran Libre) aux films.
+    Renvoie (films aimés, « J'aime » comptés)."""
     for film in films.values():
         film.pop("avis_oui", None)
         film.pop("avis_non", None)
@@ -2231,7 +2234,7 @@ def appliquer_avis(films):
             par_film = json.load(f).get("films", {})
     except (OSError, ValueError, AttributeError):
         return 0, 0
-    notes = total = 0
+    aimes = total = 0
     for fid, compte in par_film.items():
         cible = fid
         for _ in range(5):                       # copie fusionnée -> copie gardée
@@ -2241,15 +2244,15 @@ def appliquer_avis(films):
         film = films.get(cible)
         if not film or not isinstance(compte, list) or len(compte) != 2:
             continue
-        oui, non = (max(0, int(x)) if isinstance(x, (int, float)) else 0 for x in compte)
-        if oui + non == 0:
+        oui = compte[0]
+        oui = max(0, int(oui)) if isinstance(oui, (int, float)) else 0
+        if oui == 0:
             continue
         if "avis_oui" not in film:
-            notes += 1
+            aimes += 1
         film["avis_oui"] = film.get("avis_oui", 0) + oui
-        film["avis_non"] = film.get("avis_non", 0) + non
-        total += oui + non
-    return notes, total
+        total += oui
+    return aimes, total
 
 
 # --- Corrections à la main --------------------------------------------------------
@@ -2826,8 +2829,8 @@ def main():
     print(f"Tendances : {nb_tendances} films classés (les plus vus parmi ceux publiés"
           f" sur YouTube depuis {JOURS_TENDANCE} jours, sans les documentaires).")
     print(f"Films similaires : calculés pour {films_similaires(films)} films (voir similaires.json).")
-    notes, comptes = appliquer_avis(films)
-    print(f"Avis Écran Libre : {comptes} avis sur {notes} films ajoutés au catalogue.")
+    aimes, comptes = appliquer_avis(films)
+    print(f"« J'aime » Écran Libre : {comptes} « J'aime » sur {aimes} films ajoutés au catalogue.")
     # Sécurité : un film absent de la lecture des chaînes n'est déclaré « retiré » qu'après
     # une vérification directe auprès de YouTube (si la lecture d'une chaîne s'est arrêtée
     # en route, ses films ne doivent pas être comptés comme retirés).
