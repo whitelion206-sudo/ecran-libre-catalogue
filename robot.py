@@ -2672,9 +2672,10 @@ def ecrire_a_corriger(films, memoire_titres):
 # privé : YouTube ne le renvoie plus), écarté par le robot (encore sur YouTube,
 # mais plus utilisable : bloqué en France, plus intégrable, plus en VF…),
 # doublon fusionné, ou chaîne enlevée de chaines.json. Seuls les films retirés
-# de YouTube sont gardés dans « films_retires » (180 jours), avec, s'il existe,
+# de YouTube sont gardés dans « films_retires » (30 jours au plus : règle YouTube
+# III.E.4, pas de données d'une vidéo supprimée au-delà de 30 jours), avec, s'il existe,
 # le même film sur une autre chaîne (même titre, durée à 5 minutes près).
-JOURS_SUIVI_RETIRES = 180
+JOURS_SUIVI_RETIRES = 30
 
 
 def suivre_disparus(ancien, films, vus_youtube, avant_doublons, noms_chaines):
