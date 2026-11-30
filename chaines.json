@@ -135,6 +135,14 @@
     "import_discret": true
   },
   {
+    "nom": "Ace Entertainment TV",
+    "handle": "@AceEntertainmentTV",
+    "genre": "",
+    "vf_seulement": true,
+    "lecture_rapide": true,
+    "import_discret": true
+  },
+  {
     "nom": "ARTE",
     "handle": "@arte",
     "genre": "Documentaire",
