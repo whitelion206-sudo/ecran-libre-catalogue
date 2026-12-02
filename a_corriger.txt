@@ -27,7 +27,7 @@ Survivre dans une jungle où hommes armés et esprits vous traquent =>
 # Doublons possibles : même durée et même personnage dans le résumé, mais deux titres différents.
 # Si c'est le même film : copie ses deux lignes « … => » dans corrections.txt et écris le même titre aux deux.
 # Si ce sont deux films différents : copie la ligne « … => pas un doublon » dans corrections.txt.
-# 2 paire(s).
+# 3 paire(s).
 
 # Scott Wheeler · 1 h 34
 # Agent Spécial · Allociné Films Complets · https://www.youtube.com/watch?v=6ll883hn9kc
@@ -42,3 +42,10 @@ uQLVX8wsf2c =>
 7HyWXG_Bp8A => 
 Yl3TNb0vFg8 => 
 7HyWXG_Bp8A + Yl3TNb0vFg8 => pas un doublon
+
+# Johnny Rico · 1 h 24
+# Starship Troopers : Le Traître de Mars · Ciné Movies - Films Complets · https://www.youtube.com/watch?v=BSbNlmSGVsA
+# Starship Troopers : Traitor of Mars · Ciné Nanar - Films Complets en Français · https://www.youtube.com/watch?v=Hn1E8HiHTbc
+BSbNlmSGVsA => 
+Hn1E8HiHTbc => 
+BSbNlmSGVsA + Hn1E8HiHTbc => pas un doublon
