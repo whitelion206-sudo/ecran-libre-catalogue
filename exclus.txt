@@ -2,3 +2,9 @@
 # Une ligne par film : l'identifiant YouTube (les 11 caractères après youtu.be/),
 # puis un # et une note si tu veux. Exemple :
 # AbCdEfGhIjK  # signalé par un utilisateur le 20/11/2026
+ntjkMGMCmFo  # Les Sentinelles de la Lumière : série complète (9 h 10)
+ES7aiTGRwh4  # Dark World : série complète (9 h 10)
+wsI29FHrrGE  # Les Années Lycée : série complète (10 h 38)
+uyqAhzHuThI  # Une Classe à Part : série complète (10 h 38)
+pqtkLidrQAk  # Une Femme à l'Ambassade : série complète (9 h 48)
+KOxOjYOSuVo  # Mafia Family : série complète (6 h 43)
