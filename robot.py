@@ -34,7 +34,11 @@ complétés par le genre de la chaîne (sauf « Animation », voir fiche_film).
 
 Quand une chaîne remplace le nom du film par une phrase d'accroche, le robot
 retrouve le vrai titre sur Wikidata grâce au réalisateur et aux acteurs
-indiqués dans la description (voir vrais_titres).
+indiqués dans la description (voir vrais_titres). Si la chaîne a retiré le
+film puis l'a remis en ligne sous une phrase (Ciné Movies, Ciné Nanar), il
+reprend le titre de l'ancienne vidéo : même chaîne, même durée à 1 minute près
+(voir titres_des_films_remis_en_ligne). Les phrases restantes vont dans
+a_corriger.txt, avec les films de la même chaîne et de la même durée en piste.
 
 Il cherche aussi la bande-annonce de chaque film (70 films par jour au plus,
 à cause du quota de l'API YouTube), puis ajoute les « classiques » du domaine public listés dans classiques.json,
@@ -1274,12 +1278,35 @@ VERBE_ACCROCHE = re.compile(
 )
 
 
+# « Réapprendre à vivre sur le dos d'une jument », « Briser le bonheur d'une
+# rock star… » : une phrase qui commence par un verbe à l'infinitif suivi d'un
+# petit mot français (Ciné Movies et Ciné Nanar remettent ainsi leurs films en ligne).
+INFINITIF_EN_TETE = re.compile(
+    r"^\W*([a-zà-ÿœ]{3,}(?:er|ir|re|oir))\s+(?:à|au|aux|le|la|les|l['’]|un|une|des|du|de|d['’]|"
+    r"sa|son|ses|mon|ma|mes|ton|ta|tes|leur|leurs|dans|sur|pour|avec|en|sans|chez|par|ce|cette|ces)(?=\s|['’]|\w)",
+    flags=re.IGNORECASE,
+)
+PAS_DES_VERBES = set("""dernier dernière premier première hiver mer fer enfer amer soir espoir miroir
+terre guerre pierre père mère frère ombre chambre histoire mémoire victoire gloire monstre maître
+autre notre votre contre entre outre cher super hier fier tigre livre libre lettre titre spectre
+centre théâtre lumière rivière frontière prière sorcière croisière carrière manière matière cuir
+désir plaisir loisir avenir sourire empire vampire navire martyr ordre noir""".split())
+
+
+def commence_par_un_infinitif(titre):
+    m = INFINITIF_EN_TETE.match(titre)
+    return bool(m) and m.group(1).lower() not in PAS_DES_VERBES
+
+
 def est_une_accroche(titre):
     """Vrai si le « titre » ressemble à une phrase plutôt qu'à un nom de film.
     Une virgule ne suffit pas : « Creuse ta fosse, j'aurai ta peau » est un
-    vrai titre. Il faut une phrase longue, ou « il va… », « elle doit… »."""
+    vrai titre. Il faut une phrase longue, ou « il va… », « elle doit… »,
+    ou une phrase de 7 mots ou plus qui commence par un infinitif."""
     mots = titre.split()
     if len(mots) >= 10:
+        return True
+    if len(mots) >= 7 and commence_par_un_infinitif(titre):
         return True
     return len(mots) >= 6 and bool(VERBE_ACCROCHE.search(titre))
 
@@ -1497,6 +1524,66 @@ def vrais_titres(films, textes_films, ancien_catalogue):
     for ligne in STATS_TITRES["trouves"][:20]:
         print("  ✓ " + ligne)
     return memoire
+
+
+# Films remis en ligne sous une phrase d'accroche : Ciné Movies et Ciné Nanar
+# suppriment un film puis le republient avec une phrase pour titre
+# (« La Guérison au Galop » -> « Réapprendre à vivre sur le dos d'une jument »).
+# On redonne au nouveau film le titre de l'ancien : même chaîne, durée à 1 minute
+# près, ancien film retiré de YouTube depuis 14 jours au plus. Seulement s'il n'y a
+# qu'un seul ancien film possible (sinon, il reste dans a_corriger.txt).
+JOURS_REMISE_EN_LIGNE = 14
+TITRES_REPRIS = {}   # id du film remis en ligne -> id de l'ancienne vidéo
+
+
+def anciens_films_retires(ancien, films, vus_youtube, jours=JOURS_REMISE_EN_LIGNE):
+    """Films retirés de YouTube récemment (déjà suivis, ou disparus à ce passage)."""
+    aujourd_hui = datetime.now(timezone.utc).date()
+    retires = {}
+    for entree in ancien.get("films_retires", []):
+        try:
+            age = (aujourd_hui - datetime.strptime(entree["retire_le"], "%Y-%m-%d").date()).days
+        except (KeyError, ValueError, TypeError):
+            continue
+        if age <= jours and entree.get("id") and entree["id"] not in films and entree.get("titre"):
+            retires[entree["id"]] = entree
+    for film in ancien.get("films", []):
+        fid = film.get("id")
+        if fid and fid not in films and fid not in vus_youtube and film.get("titre"):
+            retires.setdefault(fid, film)
+    return retires
+
+
+def titres_des_films_remis_en_ligne(films, ancien, vus_youtube):
+    retires = anciens_films_retires(ancien, films, vus_youtube)
+    choix = {}
+    for fid, film in films.items():
+        # les documentaires (ARTE…) ont souvent de longs titres : jamais concernés
+        if fid in DOCUMENTAIRES or est_documentaire(film) or film.get("chaine", "").startswith("ARTE") \
+                or not est_une_accroche(film["titre"]):
+            continue
+        duree = film.get("duree_minutes")
+        possibles = [rid for rid, r in retires.items()
+                     if r.get("chaine") == film.get("chaine") and duree and r.get("duree_minutes")
+                     and abs(r["duree_minutes"] - duree) <= 1 and not est_une_accroche(r["titre"])
+                     and not est_documentaire(r)]
+        if len(possibles) == 1:
+            choix[fid] = possibles[0]
+    pris = Counter(choix.values())
+    repris = []
+    for fid, rid in choix.items():
+        if pris[rid] > 1:   # deux nouvelles vidéos pour un seul ancien film : on ne devine pas
+            continue
+        film = films[fid]
+        film["titre_accroche"] = film["titre"]
+        film["titre"] = retires[rid]["titre"]
+        TITRES_REPRIS[fid] = rid
+        repris.append(f"{film['titre_accroche']} → {film['titre']}")
+    print(f"Films remis en ligne sous une phrase d'accroche : {len(repris)} ont retrouvé leur titre"
+          f" (même chaîne et même durée qu'un film retiré depuis {JOURS_REMISE_EN_LIGNE} jours au plus).")
+    for ligne in repris[:20]:
+        print("  ✓ " + ligne)
+    return repris
 
 
 # --- Bandes-annonces ---------------------------------------------------------
@@ -2616,7 +2703,7 @@ def doublons_possibles(films):
 def ecrire_a_corriger(films, memoire_titres):
     liste = [f for fid, f in films.items()
              if fid in memoire_titres and not (memoire_titres[fid] or {}).get("titre")
-             and fid not in CORRIGES]
+             and fid not in CORRIGES and fid not in TITRES_REPRIS]
     lignes = [
         "# Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).",
         "# Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».",
@@ -2624,14 +2711,31 @@ def ecrire_a_corriger(films, memoire_titres):
         f"# {len(liste)} film(s).",
         "",
     ]
-    def ajouter(liste_films):
+    def pistes(f):
+        """Films de la même chaîne avec la même durée (à 1 minute près) : souvent le
+        même film, déjà publié sous son vrai titre."""
+        m = f.get("duree_minutes")
+        mots = mots_du_resume(f.get("description"))
+        autres = []
+        for a in films.values():
+            if a["id"] != f["id"] and a.get("chaine") == f.get("chaine") and m \
+                    and a.get("duree_minutes") and abs(a["duree_minutes"] - m) <= 1 \
+                    and not est_une_accroche(a["titre"]):
+                communs = len(mots & mots_du_resume(a.get("description")))
+                if communs:   # au moins un mot du résumé en commun
+                    autres.append((-communs, -(a.get("vues") or 0), a["titre"]))
+        return [t for _, _, t in sorted(autres)[:3]]
+
+    def ajouter(liste_films, avec_pistes=False):
         for f in sorted(liste_films, key=lambda f: (f.get("chaine", ""), f["titre"].lower())):
             m = f.get("duree_minutes") or 0
             duree = f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
             lignes.append(f"# {f.get('chaine', '')} · {duree} · https://www.youtube.com/watch?v={f['id']}")
+            if avec_pistes and pistes(f):
+                lignes.append(f"# Peut-être (même chaîne, même durée) : {' · '.join(pistes(f))}")
             lignes.append(f"{f['titre']} => ")
             lignes.append("")
-    ajouter(liste)
+    ajouter(liste, avec_pistes=True)
     # Deuxième liste : titres avec des parenthèses ou des mots en trop
     # (« (Al Pacino) », « Documentaire en Français »…). À vérifier une seule fois.
     deja = {f["id"] for f in liste}
@@ -2808,6 +2912,7 @@ def main():
         ecrire_ecartees(ecartees)
 
     memoire_titres = vrais_titres(films, textes_films, ancien)
+    titres_des_films_remis_en_ligne(films, ancien, vus_youtube)
     corriges, sans_film = appliquer_corrections(films)
     if corriges or sans_film:
         print(f"Corrections à la main : {corriges} films corrigés"
