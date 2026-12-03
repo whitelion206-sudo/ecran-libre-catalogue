@@ -40,6 +40,10 @@ reprend le titre de l'ancienne vidéo : même chaîne, même durée à 1 minute 
 (voir titres_des_films_remis_en_ligne). Les phrases restantes vont dans
 a_corriger.txt, avec les films de la même chaîne et de la même durée en piste.
 
+Les vidéos de plus de 3 h 30 sont écartées (saisons de séries publiées comme un
+seul film), sauf les trilogies et les films dont le titre est corrigé dans
+corrections.txt (voir sans_les_trop_longs).
+
 Il cherche aussi la bande-annonce de chaque film (70 films par jour au plus,
 à cause du quota de l'API YouTube), puis ajoute les « classiques » du domaine public listés dans classiques.json,
 hébergés sur Wikimedia Commons (réutilisation commerciale permise).
@@ -1536,6 +1540,31 @@ JOURS_REMISE_EN_LIGNE = 14
 TITRES_REPRIS = {}   # id du film remis en ligne -> id de l'ancienne vidéo
 
 
+# Saisons de séries publiées comme un seul « film » (3 h 30, 6 h, 10 h…) : au-delà
+# de DUREE_MAX_MINUTES, une vidéo est écartée, sauf une trilogie (le mot est dans le
+# titre) ou un film dont le titre a été corrigé dans corrections.txt (donc vérifié).
+# Les copies d'une même série sont ainsi écartées ensemble, et les prochaines aussi.
+DUREE_MAX_MINUTES = 210
+
+
+def sans_les_trop_longs(films):
+    garde, ecartes = {}, []
+    for fid, film in films.items():
+        trop_long = (film.get("duree_minutes") or 0) > DUREE_MAX_MINUTES
+        if trop_long and fid not in DOCUMENTAIRES and not est_documentaire(film) \
+                and not film.get("chaine", "").startswith("ARTE") \
+                and "trilogie" not in normalise(film["titre"]) and fid not in TITRES_CORRIGES:
+            ecartes.append(film)
+        else:
+            garde[fid] = film
+    print(f"Vidéos de plus de {DUREE_MAX_MINUTES // 60} h {DUREE_MAX_MINUTES % 60:02d} écartées"
+          f" (saisons de séries) : {len(ecartes)}.")
+    for film in sorted(ecartes, key=lambda f: -f["duree_minutes"])[:20]:
+        m = film["duree_minutes"]
+        print(f"  ✗ {film['titre']} ({m // 60} h {m % 60:02d}, {film.get('chaine', '')})")
+    return garde
+
+
 def anciens_films_retires(ancien, films, vus_youtube, jours=JOURS_REMISE_EN_LIGNE):
     """Films retirés de YouTube récemment (déjà suivis, ou disparus à ce passage)."""
     aujourd_hui = datetime.now(timezone.utc).date()
@@ -2917,6 +2946,7 @@ def main():
     if corriges or sans_film:
         print(f"Corrections à la main : {corriges} films corrigés"
               + (f" ; introuvables : {' ; '.join(sans_film)}" if sans_film else "."))
+    films = sans_les_trop_longs(films)
     avant_doublons = set(films)
     films = sans_doublons(films)
     print(f"Titres encore à corriger (voir a_corriger.txt) : {ecrire_a_corriger(films, memoire_titres)}"
