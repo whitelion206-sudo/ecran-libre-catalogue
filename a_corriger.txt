@@ -1,16 +1,22 @@
 # Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).
 # Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».
 # Si le titre est déjà le bon, recopie-le après « => » : il ne sera plus listé ici.
-# 3 film(s).
+# 5 film(s).
 
 # Ciné Classics - Films Complets · 1 h 21 · https://www.youtube.com/watch?v=2DH1adsHSgc
 Les Contes de Maupassant – La chambre 11 + Au bord du lit => 
+
+# Ciné Movies - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=wioBbO1q0EQ
+Briser le bonheur d'une rock star pour lui faire écrire un tube => 
 
 # Ciné Movies - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=wqddWYn8Nus
 Une inconnue trop dévouée s'installe au cœur d'une famille vulnérable => 
 
 # Ciné Nanar - Films Complets en Français · 1 h 21 · https://www.youtube.com/watch?v=8-oRzGlvszs
 Survivre dans une jungle où hommes armés et esprits vous traquent => 
+
+# Ciné Nanar - Films Complets en Français · 1 h 42 · https://www.youtube.com/watch?v=FuJzCDPkzQQ
+Une elfe maudite, un orque et un humain contre le dieu de la mort => 
 
 
 # ------------------------------------------------------------------
