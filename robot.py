@@ -1849,7 +1849,175 @@ def a_des_indices(texte_film, titre_film, annee_mise_en_ligne):
     return bool(annees or noms)
 
 
-def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=frozenset()):
+# --- Bandes-annonces des chaînes officielles (sans recherche YouTube) -------
+#
+# FilmsActu publie presque toutes les bandes-annonces françaises, avec des titres
+# comme « CLEAN Bande Annonce VF (2023) Adrien Brody ». Lire la liste de ses
+# vidéos coûte 1 point par paquet de 50 (environ 200 points en tout), au lieu de
+# 100 points par recherche. Beaucoup de films portent le même titre : chaque
+# bande-annonce passe donc une DOUBLE VÉRIFICATION, et les deux doivent réussir.
+#   1. Même époque : la bande-annonce a été publiée avant la mise en ligne du
+#      film sur YouTube (à 2 mois près). Une bande-annonce plus récente parle
+#      forcément d'un autre film qui porte le même nom. Et si l'année du film
+#      est connue, c'est celle écrite dans le titre de la bande-annonce (à 1 an près).
+#   2. Même film : un même nom (acteur, réalisateur…) est cité dans la
+#      bande-annonce et dans la description complète du film.
+# Une bande-annonce qui ne réussit qu'une des deux est listée « à vérifier à la
+# main » : pour l'accepter, ajouter son id dans valides.txt.
+CHAINES_BA = [{"nom": "FilmsActu", "handle": "@FilmsActu"}]
+MAX_PAGES_CHAINE_BA = 400        # au plus 20 000 vidéos lues par chaîne
+MARGE_CHRONOLOGIE_JOURS = 60
+ANNEE_ENTRE_PARENTHESES = re.compile(r"\((19[2-9]\d|20[0-4]\d)\)")
+
+
+def videos_des_chaines_ba(cle):
+    """Vidéos des chaînes de bandes-annonces : [(id, titre)]. Une erreur arrête
+    la lecture de la chaîne sans bloquer le robot (on garde ce qui a été lu)."""
+    videos = []
+    for source in CHAINES_BA:
+        lues = 0
+        try:
+            reponse = appel_api("channels", {"part": "contentDetails", "forHandle": source["handle"]},
+                                cle, fatal=False)
+            items = reponse.get("items") or []
+            if not items:
+                print(f"{source['nom']} : chaîne introuvable, ignorée.")
+                continue
+            playlist = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+            page = None
+            for _ in range(MAX_PAGES_CHAINE_BA):
+                parametres = {"part": "snippet", "playlistId": playlist, "maxResults": 50}
+                if page:
+                    parametres["pageToken"] = page
+                r = appel_api("playlistItems", parametres, cle, fatal=False)
+                for item in r.get("items", []):
+                    sn = item.get("snippet", {})
+                    vid = sn.get("resourceId", {}).get("videoId")
+                    if vid:
+                        videos.append((vid, html.unescape(sn.get("title", ""))))
+                        lues += 1
+                page = r.get("nextPageToken")
+                if not page:
+                    break
+        except (RuntimeError, KeyError, IndexError) as erreur:
+            print(f"{source['nom']} : lecture arrêtée en route ({str(erreur)[:150]}).")
+        print(f"{source['nom']} : {lues} vidéos lues.")
+    return videos
+
+
+def titres_possibles_ba(partie):
+    """Les morceaux d'un titre de bande-annonce qui peuvent être le nom du film,
+    entourés seulement de mots comme « bande annonce », « VF » ou une année."""
+    mots = normalise(partie).split()
+    autour = [m in MOTS_AUTOUR_BA or bool(re.fullmatch(r"(19|20)\d\d", m)) for m in mots]
+    cles = set()
+    for debut in range(len(mots)):
+        if not all(autour[:debut]):
+            break
+        for fin in range(len(mots), debut, -1):
+            if not all(autour[fin:]):
+                break
+            cles.add(" ".join(mots[debut:fin]))
+    return cles
+
+
+def double_verification(film, texte_film, annee_film, titre_ba, video):
+    """Renvoie (verdict, détail) : « ok » (les deux vérifications réussies),
+    « une_seule » (à vérifier à la main) ou « refus » (autre film)."""
+    # 1. Même époque.
+    publie = (video.get("snippet", {}).get("publishedAt") or "")[:10]
+    try:
+        retard = (date.fromisoformat(publie) - date.fromisoformat(film["date"][:10])).days
+    except ValueError:
+        return "refus", "date inconnue"
+    if retard > MARGE_CHRONOLOGIE_JOURS:
+        return "refus", f"bande-annonce publiée en {publie[:4]}, après le film (mis en ligne en {film['date'][:4]})"
+    mots_titre = set(normalise(film["titre"]).split())
+    annees_film, noms_film = preuves(texte_film, mots_titre)
+    if annee_film:   # « © 2026 » dans la description n'est pas l'année du film
+        annees_film = {a for a in annees_film if int(a) < annee_film}
+    if film.get("annee"):
+        annees_film.add(str(film["annee"]))
+    m = ANNEE_ENTRE_PARENTHESES.search(titre_ba)
+    if annees_film and m and not any(abs(int(a) - int(m.group(1))) <= 1 for a in annees_film):
+        return "refus", f"film {min(annees_film)} / bande-annonce {m.group(1)}"
+    # 2. Même film.
+    snippet = video.get("snippet", {})
+    _, noms_ba = preuves(snippet.get("title", "") + "\n" + snippet.get("description", ""), mots_titre)
+    communs = sorted(noms_film & noms_ba)
+    if communs:
+        return "ok", ", ".join(communs[:2])
+    return "une_seule", "même époque, mais aucun nom en commun"
+
+
+def bandes_annonces_des_chaines(films, memoire, cle, exclus, texte_et_annee, valides, aujourd_hui):
+    """Ajoute à la mémoire les bandes-annonces des chaînes officielles qui
+    passent la double vérification. Renvoie (ajoutées, à vérifier, {id: pour enfants})."""
+    index = {}
+    for f in films.values():
+        r = memoire.get(f["id"])
+        if (r and r.get("id")) or f["id"] in DOCUMENTAIRES or "Documentaire" in f.get("genres", []):
+            continue
+        cle_titre = normalise(f["titre"])
+        if len(cle_titre) >= 2:
+            index.setdefault(cle_titre, []).append(f)
+    videos = videos_des_chaines_ba(cle)
+    candidats = {}   # id du film -> [(id vidéo, titre, langue)]
+    for vid, titre in videos:
+        if vid in exclus or not MOTS_BA.search(titre) or MOTS_BA_REFUSES.search(titre):
+            continue
+        langue = langue_du_titre(titre)
+        if langue is None:
+            continue
+        # Le titre du film est ce qui précède « (2023) » : « TOW : LE PRIX À PAYER »
+        # n'est pas « Le Prix à Payer », ni « PINOCCHIO : DÉCHAÎNÉ » « Pinocchio ».
+        m = ANNEE_ENTRE_PARENTHESES.search(titre)
+        partie = titre[:m.start()] if m else titre
+        for cle_titre in titres_possibles_ba(partie):
+            for film in index.get(cle_titre, []):
+                if vid != film["id"] and titre_correspond(film["titre"], partie):
+                    candidats.setdefault(film["id"], []).append((vid, titre, langue))
+    ajoutees, a_verifier, refusees, pour_enfants = [], [], 0, {}
+    if not candidats:
+        return ajoutees, a_verifier, pour_enfants
+    try:
+        lisibles = bandes_annonces_lisibles([c[0] for l in candidats.values() for c in l], cle, exclus)
+    except RuntimeError as erreur:
+        print(f"Bandes-annonces des chaînes : vérification impossible aujourd'hui ({erreur}).")
+        return ajoutees, a_verifier, pour_enfants
+    for fid, liste in candidats.items():
+        film = films[fid]
+        texte_film, annee_film = texte_et_annee(film)
+        gardees = []
+        for vid, titre, langue in liste:
+            video = lisibles.get(vid)
+            if video is None or (langue == "VF" and langue_pas_francaise(video)):
+                continue
+            verdict, detail = double_verification(film, texte_film, annee_film, titre, video)
+            if vid in valides and verdict != "refus":
+                verdict, detail = "ok", "vérifiée à la main"
+            if verdict == "ok":
+                teaser = "teaser" in normalise(titre).split()
+                gardees.append(((0 if langue == "VF" else 1, teaser), vid, titre, langue, detail,
+                                bool(video.get("status", {}).get("madeForKids", False))))
+            elif verdict == "une_seule":
+                a_verifier.append(f"{film['titre']} → {titre} (id : {vid})")
+            else:
+                refusees += 1
+                if len(EXEMPLES_REFUSES) < 10:
+                    EXEMPLES_REFUSES.append(f"{film['titre']} → {titre} ({detail})")
+        if gardees:
+            _, vid, titre, langue, detail, enfants = min(gardees)
+            pour_enfants[vid] = enfants
+            memoire[fid] = {"id": vid, "langue": langue, "titre": film["titre"],
+                            "date": aujourd_hui.isoformat(), "regle": REGLE_BA, "source": "FilmsActu"}
+            ajoutees.append(f"{film['titre']} → {titre} [{langue} · {detail}] (id : {vid})")
+    STATS_BA["chaines_refusees"] = refusees
+    return ajoutees, a_verifier, pour_enfants
+
+
+def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=frozenset(),
+                    lire_chaines=False):
     """Ajoute « bande_annonce » aux films et renvoie la mémoire des recherches.
     textes_films : {id du film: titre + description complète sur YouTube}.
     Règle 7 : une bande-annonce n'est choisie qu'avec une preuve (même acteur
@@ -1900,6 +2068,14 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
                                 "date": aujourd_hui.isoformat(), "regle": REGLE_BA}
     except RuntimeError as erreur:
         print(f"Vérification des bandes-annonces impossible aujourd'hui : {erreur}")
+
+    # 1 bis. Les chaînes officielles de bandes-annonces (FilmsActu), sans recherche,
+    #    avant les recherches : un film trouvé ici n'utilise pas de recherche.
+    ajoutees_chaines, a_verifier_chaines = [], []
+    if lire_chaines:
+        ajoutees_chaines, a_verifier_chaines, enfants = bandes_annonces_des_chaines(
+            films, memoire, cle, exclus, texte_et_annee, valides, aujourd_hui)
+        pour_enfants.update(enfants)
 
     # 2. Chercher pour les films jamais cherchés (ou sans résultat depuis longtemps).
     def a_chercher(fid):
@@ -2000,6 +2176,17 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
     if STATS_BA["retirees"]:
         print(f"Retirées car choisies sans preuve : {len(STATS_BA['retirees'])} "
               f"(ex. : {', '.join(STATS_BA['retirees'][:6])})")
+    if lire_chaines:
+        print(f"Chaînes de bandes-annonces (FilmsActu) : {len(ajoutees_chaines)} ajoutées aujourd'hui "
+              f"(double vérification réussie), {len(a_verifier_chaines)} à vérifier à la main, "
+              f"{STATS_BA.get('chaines_refusees', 0)} refusées (autre film du même nom).")
+        for ligne in ajoutees_chaines:
+            print("  ✓ " + ligne)
+        if a_verifier_chaines:
+            print("À vérifier à la main (une seule vérification réussie). Pour en accepter une,"
+                  " ajouter son id dans valides.txt, seulement si c'est sûr :")
+            for ligne in a_verifier_chaines[:60]:
+                print("  ? " + ligne)
     if trouvees:
         print("Nouvelles bandes-annonces (pour en bloquer une, ajouter son id dans exclus.txt) :")
         for ligne in trouvees:
@@ -2956,7 +3143,9 @@ def main():
     print(f"Années de sortie : {avec_annee} films sur {len(films)} ("
           + ", ".join(f"{k} {v}" for k, v in STATS_ANNEES.items() if v) + ").")
 
-    memoire_ba = bandes_annonces(films, ancien, cle, exclus, textes_films, lire_valides())
+    # FilmsActu (environ 200 points) : au grand passage du matin et aux lancements à la main.
+    lire_chaines_ba = MAX_RECHERCHES > 0 or os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    memoire_ba = bandes_annonces(films, ancien, cle, exclus, textes_films, lire_valides(), lire_chaines_ba)
     date_stats = stats_du_jour(films, ancien)
     arrives = dates_d_ajout(films, ancien, {c["nom"] for c in chaines if c.get("import_discret")})
     print(f"Arrivés dans l'appli à ce passage : {arrives} films.")
