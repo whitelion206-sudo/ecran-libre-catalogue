@@ -1862,7 +1862,9 @@ def a_des_indices(texte_film, titre_film, annee_mise_en_ligne):
 #      est connue, c'est celle écrite dans le titre de la bande-annonce (à 1 an près).
 #   2. Même film : un même nom (acteur, réalisateur…) est cité dans la
 #      bande-annonce et dans la description complète du film ; ou, pour un
-#      titre d'au moins 3 mots, la même année (à 1 an près).
+#      titre d'au moins 3 mots, la même année (à 1 an près), si l'un des deux ne
+#      cite aucun acteur. S'ils citent tous les deux des acteurs, mais aucun en
+#      commun, la bande-annonce est refusée.
 # Une bande-annonce qui ne réussit qu'une des deux est listée « à vérifier à la
 # main » : pour l'accepter, ajouter son id dans valides.txt.
 CHAINES_BA = [{"nom": "FilmsActu", "handle": "@FilmsActu"}]
@@ -1964,6 +1966,12 @@ def double_verification(film, texte_film, annee_film, titre_ba, video):
     communs = sorted(noms_film & noms_ba)
     if communs:
         return "ok", ", ".join(communs[:2])
+    # Les deux citent des acteurs, mais aucun en commun : ce sont deux films
+    # différents (ex. « Trahison d'État » avec Michael Dudikoff, et celui de 2018
+    # avec Ben Kingsley).
+    if noms_film and noms_ba:
+        return "refus", (f"aucun acteur en commun : film {sorted(noms_film)[0].title()}"
+                         f" / bande-annonce {sorted(noms_ba)[0].title()}")
     # Sans nom en commun : un titre d'au moins 3 mots ET la même année (à 1 an
     # près) suffisent. Deux films différents avec un titre long et la même année,
     # c'est très rare. Un titre court (« Retribution », « The Boy ») demande un nom.
