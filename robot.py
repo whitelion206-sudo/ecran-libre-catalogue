@@ -1861,10 +1861,27 @@ def a_des_indices(texte_film, titre_film, annee_mise_en_ligne):
 #      forcément d'un autre film qui porte le même nom. Et si l'année du film
 #      est connue, c'est celle écrite dans le titre de la bande-annonce (à 1 an près).
 #   2. Même film : un même nom (acteur, réalisateur…) est cité dans la
-#      bande-annonce et dans la description complète du film.
+#      bande-annonce et dans la description complète du film ; ou, pour un
+#      titre d'au moins 3 mots, la même année (à 1 an près).
 # Une bande-annonce qui ne réussit qu'une des deux est listée « à vérifier à la
 # main » : pour l'accepter, ajouter son id dans valides.txt.
 CHAINES_BA = [{"nom": "FilmsActu", "handle": "@FilmsActu"}]
+MOTS_TITRE_LONG = 3
+# Bandes-annonces retirées le 4 décembre 2026, quand la double vérification a été
+# mise en place : elles sont revérifiées avec la règle du titre long. Les
+# bandes-annonces retirées ensuite sont retenues dans « retiree » (catalogue.json).
+RETIREES_4_DECEMBRE = {
+    "4AcnGt2VA3k": "sShEeFDrNjc", "glxqtAZbYWk": "NVYX8udkRrU", "KMYSdPsopQY": "ieQxWhArSSA",
+    "dx6wI7YcTKk": "J5VvzJmiqJc", "caVRp2MEfrk": "4enNqjx1hn4", "57eVWGo9Ohk": "BAcr2kSCClk",
+    "16MqimHhNkc": "tNgETIdENDY", "zi9OuxgUJko": "aCiyYlMf9n8", "LAbFzO1NlCk": "2jf6hPO8i4U",
+    "oCvsPQCWqkQ": "W_dx9aj_xHA", "DiJhe6IwYHs": "uSmkc0q9afI", "8E7jYH7UMTc": "RsofB6bkj2o",
+    "KicUigoiek0": "5iTS_50I4ZM", "bV1LPayBgSw": "HVhtI7Ee9uk", "3A6OspZ12hA": "KMqynQuZBBQ",
+    "S9k1QvFbLZ8": "3JNfipzUjs0", "V90tF4EbERc": "QG2OpeLq-CU", "9LElM-2fNe0": "XW8V_LBNdBM",
+    "1kS7oZbZzCU": "JYpxa06OwKA", "O5MHZh-kqoE": "ho7ZwyK0tME", "CzjEn2xUdck": "BXuI-E8Xlvs",
+    "UKdmZs_Cw6k": "3k_l6vDggko", "GB8WSzwZXlU": "j6thII1hbbM", "XEhACANTKsA": "5fpZFyuex60",
+    "A7gqjcqrl9I": "d1p7aM8YQUg", "1OhRFUYkBCU": "Ed0quvT0wHs", "8mHOCuhKUSc": "KD3SxprtXuk",
+    "X15ErYEqYyA": "UZ4lPoac14c",
+}
 MAX_PAGES_CHAINE_BA = 400        # au plus 20 000 vidéos lues par chaîne
 MARGE_CHRONOLOGIE_JOURS = 60
 ANNEE_ENTRE_PARENTHESES = re.compile(r"\((19[2-9]\d|20[0-4]\d)\)")
@@ -1947,6 +1964,14 @@ def double_verification(film, texte_film, annee_film, titre_ba, video):
     communs = sorted(noms_film & noms_ba)
     if communs:
         return "ok", ", ".join(communs[:2])
+    # Sans nom en commun : un titre d'au moins 3 mots ET la même année (à 1 an
+    # près) suffisent. Deux films différents avec un titre long et la même année,
+    # c'est très rare. Un titre court (« Retribution », « The Boy ») demande un nom.
+    annees_ba, _ = preuves(snippet.get("title", "") + "\n" + snippet.get("description", ""), mots_titre)
+    if len(normalise(film["titre"]).split()) >= MOTS_TITRE_LONG:
+        proches = sorted(a for a in annees_film for b in annees_ba if abs(int(a) - int(b)) <= 1)
+        if proches:
+            return "ok", f"titre long et même année {proches[0]}"
     return "une_seule", "même époque, mais aucun nom en commun"
 
 
@@ -2042,31 +2067,58 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
         if films[fid].get("titre_accroche") and memoire[fid].get("titre") != films[fid]["titre"]:
             del memoire[fid]
 
-    # 1. Revérifier les bandes-annonces déjà trouvées.
+    # 1. Revérifier les bandes-annonces déjà trouvées, et celles retirées autrefois
+    #    (« retiree ») : une règle assouplie peut les faire revenir.
+    for fid, id_ba in RETIREES_4_DECEMBRE.items():
+        r = memoire.get(fid)
+        if r and not r.get("id") and "retiree" not in r and not r.get("revue_4_decembre"):
+            r["retiree"] = id_ba
+            r["revue_4_decembre"] = True   # une seule fois : ensuite « retiree » suffit
     deja = {fid: r["id"] for fid, r in memoire.items() if r.get("id")}
+    retirees = {fid: r["retiree"] for fid, r in memoire.items() if not r.get("id") and r.get("retiree")}
     pour_enfants = {}  # id de bande-annonce -> statut « conçu pour les enfants »
+    revenues = []
     try:
-        encore_bonnes = bandes_annonces_lisibles(list(deja.values()), cle, exclus)
+        encore_bonnes = bandes_annonces_lisibles(list(deja.values()) + list(retirees.values()), cle, exclus)
         for id_ba, video in encore_bonnes.items():
             pour_enfants[id_ba] = bool(video.get("status", {}).get("madeForKids", False))
+
+        def verifier(fid, id_ba):
+            """Renvoie (verdict, détail, titre de la bande-annonce)."""
+            film = films[fid]
+            video = encore_bonnes[id_ba]
+            titre_ba = html.unescape(video.get("snippet", {}).get("title", ""))
+            if est_valide(film, id_ba):
+                return "ok", "vérifiée à la main", titre_ba
+            texte_film, annee_film = texte_et_annee(film)
+            verdict, detail = double_verification(film, texte_film, annee_film, titre_ba, video)
+            return verdict, detail, titre_ba
+
         for fid, id_ba in deja.items():
             if id_ba not in encore_bonnes:
                 del memoire[fid]  # supprimée ou bloquée : on cherchera une autre
                 continue
             # Chaque bande-annonce doit réussir la double vérification (même
             # époque ET même film), sauf si elle a été vérifiée à la main
-            # (valides.txt). Sinon on la retire.
-            film = films[fid]
-            if est_valide(film, id_ba):
-                continue
-            video = encore_bonnes[id_ba]
-            titre_ba = html.unescape(video.get("snippet", {}).get("title", ""))
-            texte_film, annee_film = texte_et_annee(film)
-            verdict, detail = double_verification(film, texte_film, annee_film, titre_ba, video)
+            # (valides.txt). Sinon on la retire, en retenant son id.
+            verdict, detail, titre_ba = verifier(fid, id_ba)
             if verdict != "ok":
-                STATS_BA["retirees"].append(f"{film['titre']} → {titre_ba} ({detail}) (id : {id_ba})")
-                memoire[fid] = {"id": None, "titre": film["titre"],
+                STATS_BA["retirees"].append(f"{films[fid]['titre']} → {titre_ba} ({detail}) (id : {id_ba})")
+                memoire[fid] = {"id": None, "titre": films[fid]["titre"], "date": aujourd_hui.isoformat(),
+                                "regle": REGLE_BA, "retiree": id_ba,
+                                "langue_retiree": memoire[fid].get("langue") or "VF"}
+        for fid, id_ba in retirees.items():
+            r = memoire[fid]
+            if id_ba not in encore_bonnes:
+                r.pop("retiree", None)   # supprimée, bloquée ou mise dans exclus.txt
+                r.pop("langue_retiree", None)
+                continue
+            verdict, detail, titre_ba = verifier(fid, id_ba)
+            if verdict == "ok":
+                langue = r.get("langue_retiree") or langue_du_titre(titre_ba) or "VF"
+                memoire[fid] = {"id": id_ba, "langue": langue, "titre": films[fid]["titre"],
                                 "date": aujourd_hui.isoformat(), "regle": REGLE_BA}
+                revenues.append(f"{films[fid]['titre']} → {titre_ba} [{langue} · {detail}] (id : {id_ba})")
     except RuntimeError as erreur:
         print(f"Vérification des bandes-annonces impossible aujourd'hui : {erreur}")
 
@@ -2183,6 +2235,10 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
               " Pour en garder une, ajouter son id dans valides.txt, seulement si c'est sûr :")
         for ligne in STATS_BA["retirees"][:60]:
             print("  ✗ " + ligne)
+    if revenues:
+        print(f"Revenues (elles réussissent maintenant la double vérification) : {len(revenues)}")
+        for ligne in revenues:
+            print("  ✓ " + ligne)
     if lire_chaines:
         print(f"Chaînes de bandes-annonces (FilmsActu) : {len(ajoutees_chaines)} ajoutées aujourd'hui "
               f"(double vérification réussie), {len(a_verifier_chaines)} à vérifier à la main, "
