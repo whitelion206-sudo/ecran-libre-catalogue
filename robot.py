@@ -2053,17 +2053,18 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
             if id_ba not in encore_bonnes:
                 del memoire[fid]  # supprimée ou bloquée : on cherchera une autre
                 continue
-            # Choisie autrefois sans preuve : on la retire, sauf si elle a été
-            # vérifiée à la main (valides.txt).
+            # Chaque bande-annonce doit réussir la double vérification (même
+            # époque ET même film), sauf si elle a été vérifiée à la main
+            # (valides.txt). Sinon on la retire.
             film = films[fid]
             if est_valide(film, id_ba):
                 continue
-            snippet = encore_bonnes[id_ba].get("snippet", {})
-            texte_ba = snippet.get("title", "") + "\n" + snippet.get("description", "")
+            video = encore_bonnes[id_ba]
+            titre_ba = html.unescape(video.get("snippet", {}).get("title", ""))
             texte_film, annee_film = texte_et_annee(film)
-            verdict, _ = meme_film(texte_film, texte_ba, film["titre"], annee_film)
-            if verdict != "preuve":
-                STATS_BA["retirees"].append(f"{film['titre']} (id : {id_ba})")
+            verdict, detail = double_verification(film, texte_film, annee_film, titre_ba, video)
+            if verdict != "ok":
+                STATS_BA["retirees"].append(f"{film['titre']} → {titre_ba} ({detail}) (id : {id_ba})")
                 memoire[fid] = {"id": None, "titre": film["titre"],
                                 "date": aujourd_hui.isoformat(), "regle": REGLE_BA}
     except RuntimeError as erreur:
@@ -2098,7 +2099,9 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
         if f["id"] in DOCUMENTAIRES or not a_chercher(f["id"]):
             continue
         texte_film, annee_film = texte_et_annee(f)
-        if a_des_indices(texte_film, f["titre"], annee_film) or normalise(f["titre"]) in titres_valides:
+        # La double vérification demande un nom (acteur, réalisateur) dans la
+        # description du film : sans nom, une recherche ne servirait à rien.
+        if preuves(texte_film, set(normalise(f["titre"]).split()))[1] or normalise(f["titre"]) in titres_valides:
             file_attente.append(f)
         else:
             STATS_BA["sans_indice"] += 1
@@ -2132,18 +2135,20 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
                 if langue == "VF" and langue_pas_francaise(video):
                     STATS_BA["autre_langue"] += 1
                     continue
-                snippet = video.get("snippet", {})
-                texte_ba = snippet.get("title", "") + "\n" + snippet.get("description", "")
-                verdict, detail = meme_film(texte_film, texte_ba, film["titre"], annee_film)
-                if verdict == "conflit":
+                # Double vérification (même époque ET même film), comme pour FilmsActu.
+                titre_video = html.unescape(video.get("snippet", {}).get("title", "")) or titre_ba
+                verdict, detail = double_verification(film, texte_film, annee_film, titre_video, video)
+                if verdict == "refus":
                     STATS_BA["conflit"] += 1
                     if len(EXEMPLES_REFUSES) < 10:
                         EXEMPLES_REFUSES.append(f"{film['titre']} → {titre_ba} ({detail})")
                     continue
-                if verdict != "preuve" and not est_valide(film, id_ba):
-                    STATS_BA["sans_preuve"] += 1  # même titre, mais rien ne prouve que c'est le même film
-                    continue
-                rang = (0 if langue == "VF" else 1, 0 if verdict == "preuve" else 1)
+                if verdict != "ok":
+                    if not est_valide(film, id_ba):
+                        STATS_BA["sans_preuve"] += 1  # une seule vérification réussie
+                        continue
+                    detail = "vérifiée à la main"
+                rang = (0 if langue == "VF" else 1, 0)
                 gardees.append((rang, id_ba, titre_ba, langue, detail or "vérifiée à la main"))
             choix, langue_choisie = None, None
             if gardees:
@@ -2170,12 +2175,14 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
           f"{avec} films en ont une (dont {vostfr} en VOSTFR), {reste} films restent à chercher.")
     print(f"Refusées : {STATS_BA['pas_francais']} ni VF ni VOSTFR, {STATS_BA['autre_langue']} "
           f"« VF » mais son dans une autre langue, {STATS_BA['conflit']} d'une autre année, "
-          f"{STATS_BA['sans_preuve']} sans preuve que c'est le même film.")
-    print(f"Choisies aujourd'hui : {STATS_BA['avec_preuve']} (même acteur ou même année). "
-          f"Films non cherchés faute d'indice (ni acteur ni année) : {STATS_BA['sans_indice']}.")
+          f"{STATS_BA['sans_preuve']} n'ont réussi qu'une des deux vérifications.")
+    print(f"Choisies aujourd'hui : {STATS_BA['avec_preuve']} (double vérification réussie). "
+          f"Films non cherchés faute de nom d'acteur dans la description : {STATS_BA['sans_indice']}.")
     if STATS_BA["retirees"]:
-        print(f"Retirées car choisies sans preuve : {len(STATS_BA['retirees'])} "
-              f"(ex. : {', '.join(STATS_BA['retirees'][:6])})")
+        print(f"Retirées car la double vérification a échoué : {len(STATS_BA['retirees'])}."
+              " Pour en garder une, ajouter son id dans valides.txt, seulement si c'est sûr :")
+        for ligne in STATS_BA["retirees"][:60]:
+            print("  ✗ " + ligne)
     if lire_chaines:
         print(f"Chaînes de bandes-annonces (FilmsActu) : {len(ajoutees_chaines)} ajoutées aujourd'hui "
               f"(double vérification réussie), {len(a_verifier_chaines)} à vérifier à la main, "
@@ -2192,7 +2199,7 @@ def bandes_annonces(films, ancien_catalogue, cle, exclus, textes_films, valides=
         for ligne in trouvees:
             print("  ✓ " + ligne)
     if EXEMPLES_REFUSES:
-        print("Exemples refusés (même titre, mais une autre année) :")
+        print("Exemples refusés (même titre, mais un autre film : autre année ou bande-annonce plus récente que le film) :")
         for ligne in EXEMPLES_REFUSES:
             print("  ✗ " + ligne)
     return memoire
