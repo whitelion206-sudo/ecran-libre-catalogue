@@ -1,7 +1,7 @@
 # Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).
 # Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».
 # Si le titre est déjà le bon, recopie-le après « => » : il ne sera plus listé ici.
-# 4 film(s).
+# 5 film(s).
 
 # Ciné Classics - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=6-ZhyrE0Vo4
 # Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · Un Ange pour Satan
@@ -14,6 +14,10 @@ Les Contes de Maupassant – La chambre 11 + Au bord du lit =>
 # Ciné Movies - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=wqddWYn8Nus
 # Peut-être (même chaîne, même durée) : La Messagere · La Coupable idéale · Le Vrai Visage d'Alice
 Une inconnue trop dévouée s'installe au cœur d'une famille vulnérable => 
+
+# Ciné Nanar - Films Complets en Français · 1 h 24 · https://www.youtube.com/watch?v=CJdK9jDO8fA
+# Peut-être (même chaîne, même durée) : San Andreas Mega Quake · San Andreas Magnitude Extrême · Les Rebelles de PT-218
+Pour stopper un séisme apocalyptique, ils réveillent un volcan à Los Angeles => 
 
 # Ciné Nanar - Films Complets en Français · 1 h 21 · https://www.youtube.com/watch?v=8-oRzGlvszs
 # Peut-être (même chaîne, même durée) : SHADOW AWAKENS: Gardiens de l'Univers
