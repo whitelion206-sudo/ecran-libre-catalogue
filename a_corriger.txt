@@ -1,7 +1,7 @@
 # Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).
 # Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».
 # Si le titre est déjà le bon, recopie-le après « => » : il ne sera plus listé ici.
-# 6 film(s).
+# 7 film(s).
 
 # Ciné Classics - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=6-ZhyrE0Vo4
 # Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · Un Ange pour Satan
@@ -22,6 +22,10 @@ Une inconnue trop dévouée s'installe au cœur d'une famille vulnérable =>
 # Ciné Nanar - Films Complets en Français · 1 h 24 · https://www.youtube.com/watch?v=CJdK9jDO8fA
 # Peut-être (même chaîne, même durée) : San Andreas Mega Quake · San Andreas Magnitude Extrême · Les Rebelles de PT-218
 Pour stopper un séisme apocalyptique, ils réveillent un volcan à Los Angeles => 
+
+# Ciné Nanar - Films Complets en Français · 1 h 31 · https://www.youtube.com/watch?v=1QzXMUVjiGc
+# Peut-être (même chaîne, même durée) : Puissance de Feu · American Cyborg: Steel Warrior · High Voltage
+Son ivrogne de père lui apprend à tirer pour abattre un shérif corrompu => 
 
 # Ciné Nanar - Films Complets en Français · 1 h 21 · https://www.youtube.com/watch?v=8-oRzGlvszs
 # Peut-être (même chaîne, même durée) : Firequake · SHADOW AWAKENS: Gardiens de l'Univers
