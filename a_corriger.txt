@@ -1,7 +1,7 @@
 # Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).
 # Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».
 # Si le titre est déjà le bon, recopie-le après « => » : il ne sera plus listé ici.
-# 8 film(s).
+# 7 film(s).
 
 # Ciné Classics - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=6-ZhyrE0Vo4
 # Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · La Charge des Cosaques
@@ -31,10 +31,6 @@ Pour stopper un séisme apocalyptique, ils réveillent un volcan à Los Angeles 
 # Peut-être (même chaîne, même durée) : Puissance de Feu · American Cyborg: Steel Warrior · High Voltage
 Son ivrogne de père lui apprend à tirer pour abattre un shérif corrompu => 
 
-# Ciné Nanar - Films Complets en Français · 1 h 21 · https://www.youtube.com/watch?v=8-oRzGlvszs
-# Peut-être (même chaîne, même durée) : Firequake · SHADOW AWAKENS: Gardiens de l'Univers
-Survivre dans une jungle où hommes armés et esprits vous traquent => 
-
 
 # ------------------------------------------------------------------
 # Titres à vérifier : parenthèses ou mots en trop (« (Al Pacino) », « Film complet »…).
@@ -50,7 +46,7 @@ Survivre dans une jungle où hommes armés et esprits vous traquent =>
 # Doublons possibles : même durée et même personnage dans le résumé, mais deux titres différents.
 # Si c'est le même film : copie ses deux lignes « … => » dans corrections.txt et écris le même titre aux deux.
 # Si ce sont deux films différents : copie la ligne « … => pas un doublon » dans corrections.txt.
-# 4 paire(s).
+# 5 paire(s).
 
 # Scott Wheeler · 1 h 34
 # Agent Spécial · Allociné Films Complets · https://www.youtube.com/watch?v=6ll883hn9kc
@@ -58,6 +54,13 @@ Survivre dans une jungle où hommes armés et esprits vous traquent =>
 6ll883hn9kc => 
 uQLVX8wsf2c => 
 6ll883hn9kc + uQLVX8wsf2c => pas un doublon
+
+# Sandy Channing · 1 h 39
+# High School Girl · Boxoffice | Nouveautés & Films Complets · https://www.youtube.com/watch?v=TgWdpJzpkCw
+# Haunted Souls · Allociné Films Complets · https://www.youtube.com/watch?v=WAy-3VJxVaI
+TgWdpJzpkCw => 
+WAy-3VJxVaI => 
+TgWdpJzpkCw + WAy-3VJxVaI => pas un doublon
 
 # John Carter · 1 h 25
 # Les Chroniques de Mars · Ciné Nanar - Films Complets en Français · https://www.youtube.com/watch?v=-AFIVHmuJhk
