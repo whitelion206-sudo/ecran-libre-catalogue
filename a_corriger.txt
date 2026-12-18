@@ -1,7 +1,7 @@
 # Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).
 # Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».
 # Si le titre est déjà le bon, recopie-le après « => » : il ne sera plus listé ici.
-# 6 film(s).
+# 8 film(s).
 
 # Ciné Classics - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=6-ZhyrE0Vo4
 # Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · La Charge des Cosaques
@@ -23,9 +23,17 @@ Rendre le colis d'un baron de la drogue pour sauver son frère =>
 # Peut-être (même chaîne, même durée) : La Messagere · La Coupable idéale · Le Vrai Visage d'Alice
 Une inconnue trop dévouée s'installe au cœur d'une famille vulnérable => 
 
+# Ciné Nanar - Films Complets en Français · 1 h 42 · https://www.youtube.com/watch?v=1z0Dix7fMh4
+# Peut-être (même chaîne, même durée) : World of Saga : Les Seigneurs de l'Ombre · Kung Fu Yoga · Course contre la Mort
+Humains, elfes et orcs doivent s'allier contre l'armée des ombres => 
+
 # Ciné Nanar - Films Complets en Français · 1 h 31 · https://www.youtube.com/watch?v=1QzXMUVjiGc
 # Peut-être (même chaîne, même durée) : Puissance de Feu · American Cyborg: Steel Warrior · High Voltage
 Son ivrogne de père lui apprend à tirer pour abattre un shérif corrompu => 
+
+# Ciné Nanar - Films Complets en Français · 1 h 26 · https://www.youtube.com/watch?v=TvHtgX3-DwY
+# Peut-être (même chaîne, même durée) : Tanks pour Staline · Le Bouclier Humain · Exit Speed
+Survivre à une épidémie que l'armée cherche à étouffer => 
 
 
 # ------------------------------------------------------------------
