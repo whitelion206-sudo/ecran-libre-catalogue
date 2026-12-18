@@ -50,7 +50,7 @@ Survivre à une épidémie que l'armée cherche à étouffer =>
 # Doublons possibles : même durée et même personnage dans le résumé, mais deux titres différents.
 # Si c'est le même film : copie ses deux lignes « … => » dans corrections.txt et écris le même titre aux deux.
 # Si ce sont deux films différents : copie la ligne « … => pas un doublon » dans corrections.txt.
-# 5 paire(s).
+# 6 paire(s).
 
 # Scott Wheeler · 1 h 34
 # Agent Spécial · Allociné Films Complets · https://www.youtube.com/watch?v=6ll883hn9kc
@@ -72,6 +72,13 @@ TgWdpJzpkCw + WAy-3VJxVaI => pas un doublon
 -AFIVHmuJhk => 
 tf8OIZKzvO4 => 
 -AFIVHmuJhk + tf8OIZKzvO4 => pas un doublon
+
+# Don Juan · 1 h 22
+# Quintana: Le Cauchemar du Gouverneur · Ciné Western - Films Complets en Français · https://www.youtube.com/watch?v=QIZzQpYSb8s
+# Quintana · Ciné Western - Films Complets en Français · https://www.youtube.com/watch?v=aa7Zi045O8s
+QIZzQpYSb8s => 
+aa7Zi045O8s => 
+QIZzQpYSb8s + aa7Zi045O8s => pas un doublon
 
 # Thomas Beckett · 1 h 27
 # Sniper 2 · CINE PRIME · https://www.youtube.com/watch?v=7HyWXG_Bp8A
