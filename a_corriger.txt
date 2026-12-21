@@ -4,7 +4,7 @@
 # 9 film(s).
 
 # Ciné Classics - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=6-ZhyrE0Vo4
-# Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · La Charge des Cosaques
+# Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · Les Contes de Maupassant – L'Assassin + En famille
 Les Contes de Maupassant – Boule de suif + Mon oncle Sosthène => 
 
 # Ciné Classics - Films Complets · 1 h 26 · https://www.youtube.com/watch?v=i3NBuq5OyGI
@@ -54,7 +54,7 @@ Survivre à une épidémie que l'armée cherche à étouffer =>
 # Doublons possibles : même durée et même personnage dans le résumé, mais deux titres différents.
 # Si c'est le même film : copie ses deux lignes « … => » dans corrections.txt et écris le même titre aux deux.
 # Si ce sont deux films différents : copie la ligne « … => pas un doublon » dans corrections.txt.
-# 6 paire(s).
+# 7 paire(s).
 
 # Scott Wheeler · 1 h 34
 # Agent Spécial · Allociné Films Complets · https://www.youtube.com/watch?v=6ll883hn9kc
@@ -76,6 +76,13 @@ TgWdpJzpkCw + WAy-3VJxVaI => pas un doublon
 -AFIVHmuJhk => 
 tf8OIZKzvO4 => 
 -AFIVHmuJhk + tf8OIZKzvO4 => pas un doublon
+
+# Laurent Heynemann · 1 h 26
+# Les Contes de Maupassant – Ce cochon de Morin + Une soirée · Ciné Classics - Films Complets · https://www.youtube.com/watch?v=pRKOI5yo5KY
+# Les Contes de Maupassant – L'Assassin + En famille · Ciné Classics - Films Complets · https://www.youtube.com/watch?v=q1tMIsJC5yg
+pRKOI5yo5KY => 
+q1tMIsJC5yg => 
+pRKOI5yo5KY + q1tMIsJC5yg => pas un doublon
 
 # Don Juan · 1 h 22
 # Quintana: Le Cauchemar du Gouverneur · Ciné Western - Films Complets en Français · https://www.youtube.com/watch?v=QIZzQpYSb8s
