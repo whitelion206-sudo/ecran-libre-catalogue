@@ -1,7 +1,7 @@
 # Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).
 # Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».
 # Si le titre est déjà le bon, recopie-le après « => » : il ne sera plus listé ici.
-# 9 film(s).
+# 10 film(s).
 
 # Ciné Classics - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=6-ZhyrE0Vo4
 # Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · Les Contes de Maupassant – L'Assassin + En famille
@@ -18,6 +18,10 @@ Déterrer cinq anneaux mayas pour sauver le monde avant Noël =>
 # Ciné Movies - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=xvtqPwXuUeY
 # Peut-être (même chaîne, même durée) : Smitty le bon chien · Les Dents de la mort · Le Dernier Contrat
 Rendre le colis d'un baron de la drogue pour sauver son frère => 
+
+# Ciné Movies - Films Complets · 1 h 39 · https://www.youtube.com/watch?v=5Bdo2otIYgk
+# Peut-être (même chaîne, même durée) : Mes Deux Amours · Bienvenue aux Rileys · Amour Sous Couverture
+Un champion de karaté combat pour libérer sa fille kidnappée => 
 
 # Ciné Movies - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=wqddWYn8Nus
 # Peut-être (même chaîne, même durée) : La Messagere · La Coupable idéale · Le Vrai Visage d'Alice
