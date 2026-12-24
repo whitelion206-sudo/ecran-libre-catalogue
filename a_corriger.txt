@@ -58,7 +58,7 @@ Survivre à une épidémie que l'armée cherche à étouffer =>
 # Doublons possibles : même durée et même personnage dans le résumé, mais deux titres différents.
 # Si c'est le même film : copie ses deux lignes « … => » dans corrections.txt et écris le même titre aux deux.
 # Si ce sont deux films différents : copie la ligne « … => pas un doublon » dans corrections.txt.
-# 7 paire(s).
+# 8 paire(s).
 
 # Scott Wheeler · 1 h 34
 # Agent Spécial · Allociné Films Complets · https://www.youtube.com/watch?v=6ll883hn9kc
@@ -66,6 +66,13 @@ Survivre à une épidémie que l'armée cherche à étouffer =>
 6ll883hn9kc => 
 uQLVX8wsf2c => 
 6ll883hn9kc + uQLVX8wsf2c => pas un doublon
+
+# Adolf Eichmann · 1 h 35
+# Eichmann · Boxoffice | DRAMES | Films Complets · https://www.youtube.com/watch?v=Z0-ND-MgM7I
+# Most Wanted Man · Allociné Films Complets · https://www.youtube.com/watch?v=a2bVnYXQCkE
+Z0-ND-MgM7I => 
+a2bVnYXQCkE => 
+Z0-ND-MgM7I + a2bVnYXQCkE => pas un doublon
 
 # Sandy Channing · 1 h 39
 # High School Girl · Boxoffice | Nouveautés & Films Complets · https://www.youtube.com/watch?v=TgWdpJzpkCw
