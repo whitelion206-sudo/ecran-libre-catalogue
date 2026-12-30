@@ -1,11 +1,15 @@
 # Films dont le titre est encore une phrase d'accroche (mis à jour par le robot).
 # Pour en corriger un : copie sa ligne dans corrections.txt et écris le vrai titre après « => ».
 # Si le titre est déjà le bon, recopie-le après « => » : il ne sera plus listé ici.
-# 11 film(s).
+# 14 film(s).
 
 # Ciné Classics - Films Complets · 1 h 29 · https://www.youtube.com/watch?v=6-ZhyrE0Vo4
 # Peut-être (même chaîne, même durée) : Les Contes de Maupassant – L'Héritage + Deux amis · Zorro contre Maciste · Les Contes de Maupassant – L'Assassin + En famille
 Les Contes de Maupassant – Boule de suif + Mon oncle Sosthène => 
+
+# Ciné Classics - Films Complets · 1 h 21 · https://www.youtube.com/watch?v=2DH1adsHSgc
+# Peut-être (même chaîne, même durée) : Les Contes de Maupassant – Miss Harriet + Toine
+Les Contes de Maupassant – La chambre 11 + Au bord du lit => 
 
 # Ciné Classics - Films Complets · 1 h 23 · https://www.youtube.com/watch?v=g_71OXVKum0
 # Peut-être (même chaîne, même durée) : Les Contes de Maupassant – Miss Harriet + Toine · Les Méchantes · Hey l'Ami... Reste en Paix !
@@ -39,9 +43,17 @@ Elle est enlevée par des aliens tous les 7 ans, le jour de son anniversaire =>
 # Peut-être (même chaîne, même durée) : World of Saga : Les Seigneurs de l'Ombre · Kung Fu Yoga · Course contre la Mort
 Humains, elfes et orcs doivent s'allier contre l'armée des ombres => 
 
+# Ciné Nanar - Films Complets en Français · 1 h 24 · https://www.youtube.com/watch?v=CJdK9jDO8fA
+# Peut-être (même chaîne, même durée) : San Andreas Mega Quake · San Andreas Magnitude Extrême · Les Rebelles de PT-218
+Pour stopper un séisme apocalyptique, ils réveillent un volcan à Los Angeles => 
+
 # Ciné Nanar - Films Complets en Français · 1 h 31 · https://www.youtube.com/watch?v=1QzXMUVjiGc
 # Peut-être (même chaîne, même durée) : Puissance de Feu · American Cyborg: Steel Warrior · High Voltage
 Son ivrogne de père lui apprend à tirer pour abattre un shérif corrompu => 
+
+# Ciné Nanar - Films Complets en Français · 1 h 21 · https://www.youtube.com/watch?v=8-oRzGlvszs
+# Peut-être (même chaîne, même durée) : Firequake · L'Enfant de la jungle · SHADOW AWAKENS: Gardiens de l'Univers
+Survivre dans une jungle où hommes armés et esprits vous traquent => 
 
 # Ciné Nanar - Films Complets en Français · 1 h 26 · https://www.youtube.com/watch?v=TvHtgX3-DwY
 # Peut-être (même chaîne, même durée) : Tanks pour Staline · Le Bouclier Humain · Exit Speed
