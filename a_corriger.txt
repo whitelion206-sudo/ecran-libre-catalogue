@@ -56,7 +56,7 @@ Son ivrogne de père lui apprend à tirer pour abattre un shérif corrompu =>
 Survivre dans une jungle où hommes armés et esprits vous traquent => 
 
 # Ciné Nanar - Films Complets en Français · 1 h 26 · https://www.youtube.com/watch?v=TvHtgX3-DwY
-# Peut-être (même chaîne, même durée) : Tanks pour Staline · Le Bouclier Humain · Exit Speed
+# Peut-être (même chaîne, même durée) : Tanks pour Staline · Robocop : Ultime combat · Le Bouclier Humain
 Survivre à une épidémie que l'armée cherche à étouffer => 
 
 
@@ -74,7 +74,7 @@ Survivre à une épidémie que l'armée cherche à étouffer =>
 # Doublons possibles : même durée et même personnage dans le résumé, mais deux titres différents.
 # Si c'est le même film : copie ses deux lignes « … => » dans corrections.txt et écris le même titre aux deux.
 # Si ce sont deux films différents : copie la ligne « … => pas un doublon » dans corrections.txt.
-# 10 paire(s).
+# 11 paire(s).
 
 # Scott Wheeler · 1 h 34
 # Agent Spécial · Allociné Films Complets · https://www.youtube.com/watch?v=6ll883hn9kc
@@ -131,6 +131,13 @@ pRKOI5yo5KY + q1tMIsJC5yg => pas un doublon
 QIZzQpYSb8s => 
 aa7Zi045O8s => 
 QIZzQpYSb8s + aa7Zi045O8s => pas un doublon
+
+# Kate Fisher · 1 h 26
+# Septembre Rouge · Ciné Movies - Films Complets · https://www.youtube.com/watch?v=XmGJuSFsKYM
+# Le Serpent de septembre : une journaliste traquée · Ciné Movies - Films Complets · https://www.youtube.com/watch?v=ddsHeLejiTk
+XmGJuSFsKYM => 
+ddsHeLejiTk => 
+XmGJuSFsKYM + ddsHeLejiTk => pas un doublon
 
 # Thomas Beckett · 1 h 27
 # Sniper 2 · CINE PRIME · https://www.youtube.com/watch?v=7HyWXG_Bp8A
